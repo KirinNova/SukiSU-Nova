@@ -37,6 +37,7 @@
 #include "feature/sulog.h"
 #include "feature/mount_hide.h"
 #include "feature/selinux_hide/selinux_hide.h"
+#include "feature/avc_spoof.h"
 #include "feature/shell_su_adb_only.h"
 #include "runtime/ksud.h"
 #include "sulog/event.h"
@@ -135,6 +136,7 @@
 
 #include "hook/lsm_hook_magic.c"
 #include "feature/selinux_hide/selinux_hide.c"
+#include "feature/avc_spoof.c"
 #include "feature/shell_su_adb_only.c"
 #include "feature/mount_hide.c"
 #include "runtime/ksud.c"
@@ -206,6 +208,8 @@ int __init kernelsu_init(void)
     ksu_shell_su_adb_only_init();
 
     ksu_selinux_hide_init();
+
+    ksu_avc_spoof_init();
 
     ksu_kernel_umount_init();
 

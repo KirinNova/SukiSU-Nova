@@ -16,6 +16,13 @@ enum ksu_feature_id {
      */
     KSU_FEATURE_MOUNT_HIDE = 16,
 
+    /*
+     * Allocated by upstream main (not present on the builtin branch this tree
+     * follows). Kept at the same numeric id so a manager built from main finds
+     * the toggle instead of reporting "unsupported".
+     */
+    KSU_FEATURE_AVC_SPOOF = 10003,
+
     KSU_FEATURE_MAX
 };
 

@@ -10,14 +10,15 @@ static const char *const feature_names[KSU_FEATURE_MAX] = {
     [KSU_FEATURE_SELINUX_HIDE] = "selinux_hide",
     [KSU_FEATURE_SHELL_SU_ADB_ONLY] = "shell_su_adb_only",
     [KSU_FEATURE_MOUNT_HIDE] = "mount_hide",
+    [KSU_FEATURE_AVC_SPOOF] = "avc_spoof",
 };
 
 // Features forced by boot config. Written only while parsing module params
 // (before kernelsu_init), read-only afterwards.
-static u64 forced_values[KSU_FEATURE_MAX];
-static DECLARE_BITMAP(forced_mask, KSU_FEATURE_MAX);
+static u64 feature_forced_values[KSU_FEATURE_MAX];
+static DECLARE_BITMAP(feature_forced_mask, KSU_FEATURE_MAX);
 // Forced features whose value has not been applied successfully yet
-static DECLARE_BITMAP(forced_pending, KSU_FEATURE_MAX);
+static DECLARE_BITMAP(feature_forced_pending, KSU_FEATURE_MAX);
 
 static int parse_feature_id(const char *name, u32 *id)
 {
@@ -77,9 +78,9 @@ static int force_feature_param_set(const char *val, const struct kernel_param *k
             continue;
         }
 
-        forced_values[id] = value;
-        set_bit(id, forced_mask);
-        set_bit(id, forced_pending);
+        feature_forced_values[id] = value;
+        set_bit(id, feature_forced_mask);
+        set_bit(id, feature_forced_pending);
         pr_info("feature: %s (id=%u) forced to %llu\n", feature_names[id], id, value);
     }
 
@@ -205,7 +206,7 @@ int ksu_set_feature(u32 feature_id, u64 value)
         return -EINVAL;
     }
 
-    if (test_bit(feature_id, forced_mask)) {
+    if (test_bit(feature_id, feature_forced_mask)) {
         pr_warn("feature: feature %u is forced by boot config\n", feature_id);
         return -EPERM;
     }
@@ -238,7 +239,7 @@ out:
 
 bool ksu_feature_is_forced(u32 feature_id)
 {
-    return feature_id < KSU_FEATURE_MAX && test_bit(feature_id, forced_mask);
+    return feature_id < KSU_FEATURE_MAX && test_bit(feature_id, feature_forced_mask);
 }
 
 void ksu_feature_apply_forced(void)
@@ -249,20 +250,20 @@ void ksu_feature_apply_forced(void)
 
     mutex_lock(&feature_mutex);
 
-    for_each_set_bit (id, forced_pending, KSU_FEATURE_MAX) {
+    for_each_set_bit (id, feature_forced_pending, KSU_FEATURE_MAX) {
         handler = feature_handlers[id];
         if (!handler || !handler->set_handler) {
             continue;
         }
 
-        ret = handler->set_handler(forced_values[id]);
+        ret = handler->set_handler(feature_forced_values[id]);
         if (ret) {
-            pr_warn("feature: apply forced %s=%llu failed: %d\n", feature_names[id], forced_values[id], ret);
+            pr_warn("feature: apply forced %s=%llu failed: %d\n", feature_names[id], feature_forced_values[id], ret);
             continue;
         }
 
-        clear_bit(id, forced_pending);
-        pr_info("feature: applied forced %s=%llu\n", feature_names[id], forced_values[id]);
+        clear_bit(id, feature_forced_pending);
+        pr_info("feature: applied forced %s=%llu\n", feature_names[id], feature_forced_values[id]);
     }
 
     mutex_unlock(&feature_mutex);

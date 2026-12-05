@@ -284,6 +284,17 @@ $(info -- $(REPO_NAME)/compat: susfs selinux_hide manual hook found)
 ccflags-y += -DKSU_COMPAT_HAS_SUSFS_FEATURE_SELINUX_HIDE
 endif
 
+# susfs' AVC log spoofing hook lives in security/selinux/avc.c. When it is
+# there, KSU_FEATURE_AVC_SPOOF can be driven by flipping its static key instead
+# of installing a kprobe (kprobes depends on CONFIG_MODULES, which many vendor
+# non-GKI trees do not have).
+ifeq ($(CONFIG_KSU_SUSFS),y)
+ifeq ($(shell grep -q "susfs_is_avc_log_spoofing_enabled" $(srctree)/security/selinux/avc.c 2>/dev/null; echo $$?),0)
+$(info -- $(REPO_NAME)/compat: susfs avc log spoofing hook found)
+ccflags-y += -DKSU_COMPAT_HAS_SUSFS_AVC_SPOOF
+endif
+endif
+
 # selinux_hide reaches SELinux internals that are file-scope statics
 # (write_op, sel_handle_status_ops, selinux_setprocattr, inode_doinit_with_dentry,
 # context_struct_compute_av, ...). They can only be located through kallsyms, so
