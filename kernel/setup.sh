@@ -41,7 +41,7 @@ setup_kernelsu() {
     echo "[+] Setting up KernelSU..."
     # This fork, never upstream: cloning SukiSU-Nova/SukiSU-Nova here would
     # silently replace every local fix with the official tree.
-    test -d "$GKI_ROOT/KernelSU" || git clone https://github.com/kirinnova/SukiSU-Nova KernelSU && echo "[+] Repository cloned."
+    test -d "$GKI_ROOT/KernelSU" || git clone https://github.com/KirinNova/SukiSU-Nova KernelSU && echo "[+] Repository cloned."
     cd "$GKI_ROOT/KernelSU"
     git stash && echo "[-] Stashed current changes."
     if [ "$(git status | grep -Po 'v\d+(\.\d+)*' | head -n1)" ]; then

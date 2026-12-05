@@ -62,7 +62,7 @@ endif
 # SukiSU-Nova/SukiSU-Nova, otherwise a fresh integration would silently link the
 # official tree instead of this fork and every local fix would disappear.
 # ---------------------------------------------------------------------------
-REPO_OWNER  := kirinnova
+REPO_OWNER  := KirinNova
 REPO_NAME   := SukiSU-Nova
 REPO_BRANCH := main
 
