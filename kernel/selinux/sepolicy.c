@@ -1,7 +1,10 @@
-#ifdef CONFIG_KSU_SUSFS
-extern int susfs_add_sus_avd_allowed_by_type(u32 s_type, u32 t_type, u16 type, u32 orig_avd_allowed);
-extern int susfs_add_sus_type(const char *secctx, u32 type_value);
-#endif // #ifdef CONFIG_KSU_SUSFS
+/*
+ * susfs APIs are declared by <linux/susfs.h>, which kernel_includes.h pulls in
+ * whenever CONFIG_KSU_SUSFS is set. Do not redeclare them here: susfs changed
+ * susfs_add_sus_avd_allowed_by_type()'s third argument from u16 to u32 c_type
+ * between 1.x and 2.x, and a local copy of the old prototype made the whole
+ * tree fail with "conflicting types" against susfs 2.x kernels.
+ */
 
 #define KSU_SUPPORT_ADD_TYPE
 
